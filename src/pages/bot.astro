@@ -4,69 +4,73 @@ import { accounts, items, weekRange, weeks } from '../lib/data';
 
 const bot = accounts.bot;
 const botItems = items.filter((i: any) => i.source === 'indpriyanshuraj-bot');
-const recent = botItems.slice(0, 25);
+const recent = botItems.slice(0, 12);
 const byType = botItems.reduce((acc: Record<string, number>, item: any) => {
   acc[item.type] = (acc[item.type] || 0) + 1;
   return acc;
 }, {});
 const repos = [...new Set(botItems.map((i: any) => i.repo))].sort();
 ---
-<Base title="Bot" description="indpriyanshuraj-bot — the machine account that handles CI, reviews and release chores.">
+<Base title="Bot" description="indpriyanshuraj-bot — the machine account for CI, reviews and release chores." theme="theme-bot">
   <section>
     <p class="eyebrow">Machine account</p>
     <h1>{bot.login}</h1>
     <p class="lede">
-      A separate GitHub account that does the chores on my repositories: CI, dependency updates,
-      release steps and pull-request reviews. It is not a person and it does not reply to messages.
-      Its work is listed here separately so the main account's history stays readable.
+      A separate GitHub account for the chores: CI, dependency updates, release steps and pull-request
+      reviews. It is not a person and does not reply to messages. Its activity is listed here
+      separately so the main account stays readable.
     </p>
-    <div class="pills" style="margin-top: 18px;">
-      <a class="pill" href={bot.profile.html_url}>github profile</a>
-      <a class="pill" href="https://indpriyanshuraj-bot.github.io/">bot site</a>
-      <a class="pill" href={`/contributions/?source=${bot.login}`}>filtered contributions</a>
+    <div class="pills" style="margin-top: 20px;">
+      <a class="pill primary" href={`/contributions/?source=${bot.login}`}>Filtered log</a>
+      <a class="pill" href={bot.profile.html_url}>Profile</a>
+      <a class="pill" href="https://indpriyanshuraj-bot.github.io/">Bot site</a>
     </div>
   </section>
 
   <section>
     <p class="eyebrow">Last 12 months</p>
     <div class="grid cols-4">
-      <div class="stat accent"><div class="n">{bot.totals.contributions}</div><div class="k">contributions</div></div>
+      <div class="stat lead"><div class="n">{bot.totals.contributions}</div><div class="k">contributions</div></div>
       <div class="stat"><div class="n">{bot.totals.commits}</div><div class="k">commits</div></div>
       <div class="stat"><div class="n">{bot.totals.prs}</div><div class="k">pull requests</div></div>
       <div class="stat"><div class="n">{bot.totals.reviews}</div><div class="k">reviews</div></div>
     </div>
-    <div class="card" style="margin-top: 14px;">
-      <table>
-        <tbody>
-          <tr><td class="small muted">account created</td><td class="mono small">{bot.profile.created_at.slice(0, 10)}</td></tr>
-          <tr><td class="small muted">public repositories</td><td class="num">{bot.repos.length}</td></tr>
-          <tr><td class="small muted">items logged here</td><td class="num">{botItems.length}</td></tr>
-          <tr><td class="small muted">repositories touched</td><td class="num">{repos.length}</td></tr>
-          <tr><td class="small muted">this week</td><td class="num">{weeks[0]?.by_source?.[bot.login] ?? 0} ({weeks[0] ? weekRange(weeks[0]) : '—'})</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="pills" style="margin-top: 14px;">
-      {Object.entries(byType).sort((a: any, b: any) => b[1] - a[1]).map(([type, count]) => (
-        <span class="pill"><span class={`tag ${type}`}>{type}</span> {count as number}</span>
-      ))}
+    <div class="card" style="margin-top: 10px;">
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><td class="small muted">created</td><td class="mono small">{bot.profile.created_at.slice(0, 10)}</td></tr>
+            <tr><td class="small muted">public repositories</td><td class="num">{bot.repos.length}</td></tr>
+            <tr><td class="small muted">items logged</td><td class="num">{botItems.length}</td></tr>
+            <tr><td class="small muted">repositories touched</td><td class="num">{repos.length}</td></tr>
+            <tr><td class="small muted">this week</td><td class="num">{weeks[0]?.by_source?.[bot.login] ?? 0}{weeks[0] ? ` (${weekRange(weeks[0])})` : ''}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pills" style="margin-top: 14px;">
+        {Object.entries(byType).sort((a: any, b: any) => b[1] - a[1]).map(([type, count]) => (
+          <span class="pill"><span class={`tag ${type}`}>{type}</span> {count as number}</span>
+        ))}
+      </div>
     </div>
   </section>
 
   <section>
-    <p class="eyebrow">Recent bot activity</p>
-    <ul class="rows">
-      {recent.map((item: any) => (
-        <li class="row">
-          <span class="date">{item.day}</span>
-          <span><span class={`tag ${item.type}`}>{item.type}</span></span>
-          <span class="title">
-            {item.url ? <a href={item.url}>{item.title}</a> : <span>{item.title}</span>}
-            {item.repo && <span class="repo"> · <a href={`/projects/${item.repo.replace('/', '--')}/`}>{item.repo}</a></span>}
-          </span>
-        </li>
-      ))}
-    </ul>
-    <p class="small" style="margin-top: 14px;"><a href={`/contributions/?source=${bot.login}`}>All {botItems.length} bot items →</a></p>
+    <p class="eyebrow">Recent</p>
+    <div class="term">
+      <div class="term-bar"><i></i><i></i><i></i><span>{bot.login} — latest activity</span></div>
+      <ul class="rows" style="padding: 4px 14px 12px;">
+        {recent.map((item: any) => (
+          <li class="row" style="grid-template-columns: 1fr; gap: 3px;">
+            <span class="title">
+              <span class={`tag ${item.type}`}>{item.type}</span>{' '}
+              {item.url ? <a href={item.url}>{item.title}</a> : item.title}
+              <span class="repo">{item.day} · {item.repo}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <p class="small" style="margin-top: 14px;"><a href={`/contributions/?source=${bot.login}`}>All {botItems.length} items →</a></p>
   </section>
 </Base>

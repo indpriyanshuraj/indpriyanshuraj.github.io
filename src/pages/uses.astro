@@ -1,18 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
-import { languages, combined, accounts } from '../lib/data';
+import { languages, combined, accounts, langColor } from '../lib/data';
 
 const langTotal = Object.values(languages).reduce((a, b) => a + b, 0) || 1;
 const stack = Object.entries(languages);
 ---
-<Base title="Uses" description="The setup: Termux on Android, native toolchains, Minecraft Bedrock modding.">
+<Base title="Setup" description="Termux on Android, native toolchains, Bedrock modding." theme="theme-uses">
   <section>
-    <p class="eyebrow">The setup</p>
-    <h1>Uses</h1>
+    <p class="eyebrow">Setup</p>
+    <h1>How this is built</h1>
     <p class="lede">
-      Everything here is built on an Android phone through Termux — no laptop in the loop.
-      That constraint shapes the whole toolchain: fast builds, small binaries, and tooling I can
-      read and fix on a 6-inch screen.
+      Everything runs on an Android phone through Termux — no laptop in the loop. That constraint
+      shapes the toolchain: fast builds, small binaries, and tools that stay readable on a small screen.
     </p>
   </section>
 
@@ -23,34 +22,34 @@ const stack = Object.entries(languages);
         <h3>Termux on Android</h3>
         <p class="small muted" style="margin: 0;">
           The terminal is the IDE. clang and CMake for native code, OpenJDK for Java, Rust and Zig
-          toolchains installed side by side, git for everything.
+          toolchains installed alongside, git for everything.
         </p>
       </div>
       <div class="card">
         <h3>Bedrock modding</h3>
         <p class="small muted" style="margin: 0;">
-          Native C++ mods for Minecraft Bedrock on Android, reverse-engineering tooling, and
-          behaviour-pack scripts in TypeScript where the Script API fits better than a hook.
+          Native C++ mods for Minecraft Bedrock on Android, launcher and loader tooling, and
+          behaviour packs in TypeScript where the Script API fits better than a hook.
         </p>
       </div>
     </div>
   </section>
 
   <section>
-    <p class="eyebrow">Languages, by repository count</p>
+    <p class="eyebrow">Languages · by repository count</p>
     <div class="card">
       {stack.map(([lang, count]) => (
-        <div style="display: grid; grid-template-columns: 120px 1fr 44px; gap: 12px; align-items: center; padding: 6px 0;">
-          <span class="mono small">{lang}</span>
-          <span style="height: 8px; border-radius: 4px; background: var(--panel-2); overflow: hidden; display: block;">
-            <span style={`display:block; height:100%; width:${Math.round((Number(count) / langTotal) * 100)}%; background: var(--accent);`}></span>
+        <div class="lang-row">
+          <span class="mono small"><span class="lang-dot" style={`background:${langColor(lang)}`}></span>{lang}</span>
+          <span class="lang-track">
+            <span class="lang-fill" style={`width:${Math.round((Number(count) / langTotal) * 100)}%; background:${langColor(lang)}`}></span>
           </span>
           <span class="mono tiny dim" style="text-align: right;">{count as number}</span>
         </div>
       ))}
-      <p class="tiny dim" style="margin: 14px 0 0;">
-        Counted from the primary language GitHub reports for each of the {combined.repos} public repositories
-        across both accounts — not a claim about proficiency.
+      <p class="tiny dim" style="margin: 12px 0 0;">
+        The primary language GitHub reports for each of the {combined.repos} public repositories across
+        both accounts — a count, not a claim about depth.
       </p>
     </div>
   </section>
@@ -62,8 +61,24 @@ const stack = Object.entries(languages);
         <li>Build for the phone first; if it is not usable one-handed, it is not finished.</li>
         <li>Ship the source with the pack — every addon links to its repository.</li>
         <li>Automation runs under a separate machine account ({accounts.bot.login}), never mixed into the main history.</li>
-        <li>Documentation is part of the release, not an afterthought.</li>
+        <li>Documentation counts as part of the release.</li>
       </ul>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">This site</p>
+    <div class="card">
+      <p class="small" style="margin: 0 0 10px;">
+        Static Astro pages, built from JSON collected weekly through the GitHub GraphQL and REST APIs.
+        Filtering is a small amount of vanilla JS over rendered rows — no client framework, no data
+        fetch, no third-party badge services.
+      </p>
+      <div class="pills">
+        <a class="pill" href="https://github.com/indpriyanshuraj/indpriyanshuraj.github.io">Source</a>
+        <a class="pill" href="/atom.xml">Atom feed</a>
+        <a class="pill" href="/data/index.json">JSON</a>
+      </div>
     </div>
   </section>
 </Base>

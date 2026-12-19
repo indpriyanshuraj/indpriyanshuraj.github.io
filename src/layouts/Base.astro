@@ -6,19 +6,19 @@ interface Props {
   title: string;
   description?: string;
   path?: string;
+  theme?: string;
 }
-const { title, description, path } = Astro.props;
+const { title, description, path, theme = 'theme-home' } = Astro.props;
 const full = title === 'Priyanshu Raj' ? title : `${title} · Priyanshu Raj`;
 const desc = description ?? 'Contributions, projects and addons from GitHub accounts indpriyanshuraj and indpriyanshuraj-bot.';
 const current = Astro.url.pathname;
-const generated = new Date((site as any).generated_at);
 const nav = [
   ['/', 'home'],
-  ['/contributions/', 'contributions'],
+  ['/contributions/', 'log'],
   ['/projects/', 'projects'],
   ['/board/', 'board'],
   ['/addons/', 'addons'],
-  ['/uses/', 'uses'],
+  ['/uses/', 'setup'],
   ['/bot/', 'bot'],
 ];
 const isCurrent = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
@@ -27,20 +27,20 @@ const isCurrent = (href: string) => (href === '/' ? current === '/' : current.st
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{full}</title>
     <meta name="description" content={desc} />
     <link rel="canonical" href={new URL(path ?? current, Astro.site).href} />
     <link rel="alternate" type="application/atom+xml" title="Priyanshu Raj — contributions" href="/atom.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0b0d" />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={desc} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#0a0e14" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
+  <body class={theme}>
     <header class="site-head">
       <div class="wrap">
         <a class="brand" href="/"><span class="dot"></span>indpriyanshuraj</a>
@@ -56,7 +56,7 @@ const isCurrent = (href: string) => (href === '/' ? current === '/' : current.st
     </main>
     <footer class="site-foot">
       <div class="wrap">
-        <span class="mono tiny">data collected {(site as any).generated_at.slice(0, 10)} · weekly</span>
+        <span class="mono tiny">data {(site as any).generated_at.slice(0, 10)} · weekly</span>
         <a class="mono tiny" href="/atom.xml">atom</a>
         <a class="mono tiny" href="/data/index.json">json</a>
         <a class="mono tiny" href="https://github.com/indpriyanshuraj">github</a>

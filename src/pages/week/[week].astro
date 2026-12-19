@@ -22,9 +22,9 @@ const byRepo = rows.reduce((acc: Record<string, number>, row: any) => {
   return acc;
 }, {});
 ---
-<Base title={`Week ${week.week}`} description={`${week.count} contributions in ISO week ${week.week}.`}>
+<Base title={`Week ${week.week}`} description={`${week.count} contributions in ${week.week}.`} theme="theme-log">
   <section>
-    <p class="eyebrow">Week log</p>
+    <p class="eyebrow">Week</p>
     <h1>{week.week}</h1>
     <p class="lede">{weekRange(week)} · {week.count} contributions across {Object.keys(byRepo).length} repositories.</p>
     <div class="pills" style="margin-top: 18px;">
@@ -44,7 +44,6 @@ const byRepo = rows.reduce((acc: Record<string, number>, row: any) => {
             {item.url ? <a href={item.url}>{item.title}</a> : <span>{item.title}</span>}
             {item.repo && (
               <span class="repo">
-                {' '}·{' '}
                 {item.org === 'addons'
                   ? <a href="/addons/">{item.repo}</a>
                   : <a href={`/projects/${item.repo.replace('/', '--')}/`}>{item.repo}</a>}
@@ -59,7 +58,7 @@ const byRepo = rows.reduce((acc: Record<string, number>, row: any) => {
   <section>
     <div class="pills" style="justify-content: space-between;">
       {prev ? <a class="pill" href={`/week/${prev.week}/`}>← {prev.week}</a> : <span></span>}
-      <a class="pill" href="/contributions/">all contributions</a>
+      <a class="pill" href="/contributions/">All weeks</a>
       {next ? <a class="pill" href={`/week/${next.week}/`}>{next.week} →</a> : <span></span>}
     </div>
   </section>

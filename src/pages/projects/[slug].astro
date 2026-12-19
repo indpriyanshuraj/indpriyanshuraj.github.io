@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { allRepos, items, accounts } from '../../lib/data';
+import { allRepos, items, accounts, cleanDescription, langColor } from '../../lib/data';
 
 export function getStaticPaths() {
   return allRepos.map((repo: any) => ({
@@ -17,48 +17,51 @@ const byType = rows.reduce((acc: Record<string, number>, row: any) => {
   return acc;
 }, {});
 const added = new Date(repo.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+const blurb = cleanDescription(repo.description, 'No description yet.');
 ---
-<Base title={repo.name} description={repo.description || `${repo.full_name} — contributions and metadata.`}>
+<Base title={repo.name} description={blurb}>
   <section>
     <p class="eyebrow">{repo.fork ? 'Fork' : 'Repository'} · {owner}</p>
     <h1>{repo.name}</h1>
-    <p class="lede">{repo.description || 'No description yet.'}</p>
-    <div class="pills" style="margin-top: 18px;">
-      <a class="pill solid" href={repo.url}>github →</a>
-      {repo.homepage && <a class="pill" href={repo.homepage}>homepage</a>}
-      {rows.length > 0 && <a class="pill" href={`/contributions/?repo=${repo.full_name}`}>{rows.length} contributions</a>}
+    <p class="lede">{blurb}</p>
+    <div class="pills" style="margin-top: 20px;">
+      <a class="pill primary" href={repo.url}>Open on GitHub</a>
+      {repo.homepage && <a class="pill" href={repo.homepage}>Homepage</a>}
+      {rows.length > 0 && <a class="pill" href={`/contributions/?repo=${repo.full_name}`}>{rows.length} in the log</a>}
     </div>
   </section>
 
   <section>
-    <p class="eyebrow">Metadata</p>
+    <p class="eyebrow">Facts</p>
     <div class="grid cols-4">
+      <div class="stat lead"><div class="n">{rows.length}</div><div class="k">items logged</div></div>
       <div class="stat"><div class="n">{repo.stars}</div><div class="k">stars</div></div>
       <div class="stat"><div class="n">{repo.forks}</div><div class="k">forks</div></div>
-      <div class="stat"><div class="n">{repo.size}</div><div class="k">size (KB)</div></div>
-      <div class="stat"><div class="n">{rows.length}</div><div class="k">items logged</div></div>
+      <div class="stat"><div class="n">{repo.size}</div><div class="k">KB</div></div>
     </div>
-    <div class="card" style="margin-top: 14px;">
-      <table>
-        <tbody>
-          <tr><td class="small muted">full name</td><td class="mono small">{repo.full_name}</td></tr>
-          <tr><td class="small muted">language</td><td class="mono small">{repo.language || '—'}</td></tr>
-          <tr><td class="small muted">license</td><td class="mono small">{repo.license || '—'}</td></tr>
-          <tr><td class="small muted">created</td><td class="mono small">{added}</td></tr>
-          <tr><td class="small muted">last push</td><td class="mono small">{repo.pushed_at.slice(0, 10)}</td></tr>
-          <tr><td class="small muted">owned by</td><td class="mono small"><a href={account.profile.html_url}>{account.login}</a></td></tr>
-          {repo.topics.length > 0 && <tr><td class="small muted">topics</td><td class="mono small">{repo.topics.join(', ')}</td></tr>}
-        </tbody>
-      </table>
+    <div class="card" style="margin-top: 10px;">
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><td class="small muted">full name</td><td class="mono small">{repo.full_name}</td></tr>
+            <tr><td class="small muted">language</td><td class="mono small"><span class="lang-dot" style={`background:${langColor(repo.language)}`}></span>{repo.language || '—'}</td></tr>
+            <tr><td class="small muted">license</td><td class="mono small">{repo.license || '—'}</td></tr>
+            <tr><td class="small muted">created</td><td class="mono small">{added}</td></tr>
+            <tr><td class="small muted">last push</td><td class="mono small">{repo.pushed_at.slice(0, 10)}</td></tr>
+            <tr><td class="small muted">account</td><td class="mono small"><a href={account.profile.html_url}>{account.login}</a></td></tr>
+            {repo.topics.length > 0 && <tr><td class="small muted">topics</td><td class="mono small">{repo.topics.join(', ')}</td></tr>}
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
-  <section>
+  <section class="theme-log">
     <p class="eyebrow">Contributions here · {rows.length}</p>
     {rows.length === 0
-      ? <p class="empty">No contributions logged in the last 12 months.</p>
+      ? <p class="empty">No contributions in the last 12 months.</p>
       : <>
-          <div class="pills" style="margin-bottom: 12px;">
+          <div class="pills" style="margin-bottom: 14px;">
             {Object.entries(byType).map(([type, count]) => (
               <span class="pill"><span class={`tag ${type}`}>{type}</span> {count as number}</span>
             ))}
@@ -75,12 +78,12 @@ const added = new Date(repo.created_at).toLocaleDateString('en-GB', { day: '2-di
               </li>
             ))}
           </ul>
-          {rows.length > 60 && <p class="small" style="margin-top: 12px;"><a href={`/contributions/?repo=${repo.full_name}`}>See all {rows.length} →</a></p>}
+          {rows.length > 60 && <p class="small" style="margin-top: 12px;"><a href={`/contributions/?repo=${repo.full_name}`}>All {rows.length} →</a></p>}
         </>
     }
   </section>
 
   <section>
-    <a class="pill" href="/projects/">← all projects</a>
+    <a class="pill" href="/projects/">← Projects</a>
   </section>
 </Base>

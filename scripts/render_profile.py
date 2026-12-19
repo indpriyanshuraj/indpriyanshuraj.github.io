@@ -17,14 +17,14 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://indpriyanshuraj.github.io"
 REPO = "https://github.com/indpriyanshuraj"
 
-BG = "#0a0e14"
-PANEL = "#121a24"
-LINE = "#1f2a38"
-TEXT = "#e6edf5"
-MUTED = "#8b9bb0"
-DIM = "#64748b"
-ACCENT = "#f59e0b"
-BOT = "#7dd3fc"
+BG = "#0a0b0d"
+PANEL = "#12151a"
+LINE = "#23272e"
+TEXT = "#eceff3"
+MUTED = "#8b95a3"
+DIM = "#616b78"
+ACCENT = "#6aa6ff"
+BOT = "#22d3ee"
 MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
 W = 880
@@ -38,6 +38,21 @@ def esc(text: str) -> str:
         .replace(">", "&gt;")
         .replace('"', "&quot;")
     )
+
+
+NOISE = (
+    "vibe cod", "not recommend", "don't use in production", "not for production",
+    "may have many bugs", "made by ai", "made with ai", "using ai", "experimental project",
+)
+
+
+def clean(text: str) -> str:
+    if not text:
+        return ""
+    import re
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", " ".join(text.split()))]
+    kept = [s for s in sentences if not any(noise in s.lower() for noise in NOISE)]
+    return " ".join(kept).strip()
 
 
 def clip(text: str, limit: int) -> str:
@@ -123,15 +138,15 @@ def heatmap(data) -> str:
             if cursor > last:
                 fill = "none"
             elif total == 0:
-                fill = "#1a2431"
+                fill = "#171c22"
             elif total <= 2:
-                fill = "#6b4a0c"
+                fill = "#1f5136"
             elif total <= 5:
-                fill = "#a3740b"
+                fill = "#2a7a4f"
             elif total <= 9:
-                fill = "#d69a09"
+                fill = "#3aa96b"
             else:
-                fill = ACCENT
+                fill = "#4ade80"
             cols.append(
                 f'<rect x="{left + col_index * pitch}" y="{top + row * pitch}" width="{size}" '
                 f'height="{size}" rx="2" fill="{fill}"/>'
@@ -161,7 +176,7 @@ def heatmap(data) -> str:
         f'\n  <text x="{W - 24}" y="{height - 10}" text-anchor="end" font-family="{MONO}" '
         f'font-size="10" fill="{DIM}">less</text>'
     )
-    for i, fill in enumerate(["#1a2431", "#6b4a0c", "#a3740b", "#d69a09", ACCENT]):
+    for i, fill in enumerate(["#171c22", "#1f5136", "#2a7a4f", "#3aa96b", "#4ade80"]):
         body += (
             f'\n  <rect x="{W - 80 + i * 13}" y="{height - 20}" width="10" height="10" rx="2" fill="{fill}"/>'
         )
@@ -175,21 +190,28 @@ def latest(data) -> str:
     for item in rows:
         repo = (item.get("repo") or "").split("/")[-1]
         lines.append(
-            f'<text x="26" y="{y}" font-family="{MONO}" font-size="11" fill="{ACCENT}">{(item["meta"] or "")[:7]}</text>'
+            f'<text x="26" y="{y}" font-family="{MONO}" font-size="11" fill="#4ade80">{(item["meta"] or "")[:7]}</text>'
             f'<text x="96" y="{y}" font-family="{MONO}" font-size="12" fill="{TEXT}">{esc(clip(item["title"], 48))}</text>'
-            f'<text x="500" y="{y}" font-family="{MONO}" font-size="11" fill="{DIM}">{esc(clip(repo, 24))}</text>'
+            f'<text x="500" y="{y}" font-family="{MONO}" font-size="11" fill="{DIM}">{esc(clip(repo, 26))}</text>'
             f'<text x="{W - 26}" y="{y}" text-anchor="end" font-family="{MONO}" font-size="11" fill="{DIM}">{item["day"]}</text>'
         )
         y += 26
     height = 34 + 26 * max(len(rows), 1) + 14
     body = (
-        f'  <rect x="1" y="1" width="{W - 2}" height="28" rx="13" fill="{PANEL}"/>'
+        f'  <rect x="1" y="1" width="{W - 2}" height="28" rx="13" fill="#07090b"/>'
         f'<circle cx="22" cy="15" r="4" fill="#3f2a2a"/><circle cx="38" cy="15" r="4" fill="#3f3a24"/>'
         f'<circle cx="54" cy="15" r="4" fill="#24402c"/>'
         f'<text x="{W / 2:.0f}" y="19" text-anchor="middle" font-family="{MONO}" font-size="11" fill="{DIM}">~/indpriyanshuraj — last commits</text>\n  '
         + "\n  ".join(lines)
     )
     return card(height, body, "Latest commits")
+
+
+LANG_COLORS = {
+    "C++": "#f34b7d", "C": "#555555", "Java": "#b07219", "Rust": "#dea584",
+    "Python": "#3572a5", "TypeScript": "#3178c6", "JavaScript": "#f1e05a",
+    "Shell": "#89e051", "HTML": "#e34c26", "Astro": "#ff5a03", "Kotlin": "#a97bff",
+}
 
 
 def stack(data) -> str:
@@ -202,7 +224,7 @@ def stack(data) -> str:
         rows.append(
             f'<text x="26" y="{y}" font-family="{MONO}" font-size="12" fill="{TEXT}">{esc(name)}</text>'
             f'<rect x="150" y="{y - 10}" width="560" height="8" rx="4" fill="#161f2a"/>'
-            f'<rect x="150" y="{y - 10}" width="{width}" height="8" rx="4" fill="{ACCENT}"/>'
+            f'<rect x="150" y="{y - 10}" width="{width}" height="8" rx="4" fill="{LANG_COLORS.get(name, ACCENT)}"/>'
             f'<text x="{W - 26}" y="{y}" text-anchor="end" font-family="{MONO}" font-size="11" fill="{DIM}">{count}</text>'
         )
         y += 24
@@ -230,7 +252,7 @@ def readme(data) -> str:
         repo = repo_index.get(name)
         if not repo or not repo.get("description"):
             continue
-        blurb = " ".join(repo["description"].split())
+        blurb = clean(repo["description"])
         featured.append(
             f"- **[`{name}`]({repo['url']})** — {clip(blurb, 138)} "
             f"`{repo['language'] or 'mixed'}` · {repo['stars']}★"
@@ -274,7 +296,7 @@ issue and addon release from both of my accounts is logged, filterable, at
 
 `{this_week['count']} contributions` — {week_sources} · [open the week]({SITE}/week/{this_week['week']}/)
 
-## What I ship
+## Projects
 
 {chr(10).join(featured)}
 

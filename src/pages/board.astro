@@ -1,34 +1,36 @@
 ---
 import Base from '../layouts/Base.astro';
-import { data, fmtDayLong } from '../lib/data';
+import { data, openItems, fmtDayLong } from '../lib/data';
 
-const open: any[] = data.open_items ?? [];
-const repos = [...new Set(open.map((i) => i.repo))].sort();
-const groups = repos.map((repo) => ({
-  repo,
-  rows: open.filter((i) => i.repo === repo),
-}));
-const prs = open.filter((i) => i.kind === 'pr').length;
-const issues = open.length - prs;
+const repos = [...new Set(openItems.map((i) => i.repo))].sort();
+const groups = repos
+  .map((repo) => ({ repo, rows: openItems.filter((i) => i.repo === repo) }))
+  .sort((a, b) => b.rows.length - a.rows.length);
+const prs = openItems.filter((i) => i.kind === 'pr').length;
+const issues = openItems.length - prs;
+const oldest = openItems.length
+  ? openItems.map((i) => i.created_at).sort()[0].slice(0, 10)
+  : null;
 ---
-<Base title="Board" description="Every open issue and pull request across both accounts, grouped by repository.">
+<Base title="Board" description="Open issues and pull requests across both accounts." theme="theme-board">
   <section>
     <p class="eyebrow">Open work</p>
     <h1>Board</h1>
     <p class="lede">
-      Every open issue and pull request across both accounts, grouped by repository, refreshed weekly.
-      It is the same view a GitHub Projects board would give you — generated here because the
-      automation account has no access to Projects boards.
+      Every open issue and pull request across both accounts, grouped by repository and refreshed
+      weekly. The same view a GitHub Projects board gives you — generated here, because the
+      automation account has no access to Projects.
     </p>
     <div class="grid cols-4" style="margin-top: 20px;">
-      <div class="stat accent"><div class="n">{open.length}</div><div class="k">open items</div></div>
+      <div class="stat lead"><div class="n">{openItems.length}</div><div class="k">open</div></div>
       <div class="stat"><div class="n">{prs}</div><div class="k">pull requests</div></div>
       <div class="stat"><div class="n">{issues}</div><div class="k">issues</div></div>
       <div class="stat"><div class="n">{repos.length}</div><div class="k">repositories</div></div>
     </div>
+    {oldest && <p class="tiny mono dim" style="margin: 12px 0 0;">oldest open item opened {oldest}</p>}
   </section>
 
-  {open.length === 0 && (
+  {openItems.length === 0 && (
     <section>
       <p class="empty">Nothing open. Every issue and pull request across both accounts is closed.</p>
     </section>
@@ -37,50 +39,38 @@ const issues = open.length - prs;
   {groups.map((group) => (
     <section>
       <p class="eyebrow">
-        <a href={`/projects/${group.repo.replace('/', '--')}/`}>{group.repo}</a> · {group.rows.length}
+        <a href={`/projects/${group.repo.replace('/', '--')}/`}>{group.repo.split('/')[1]}</a> · {group.rows.length}
       </p>
-      <div class="card">
-        <table>
-          <tbody>
-            {group.rows.map((item: any) => (
-              <tr>
-                <td style="width: 64px;"><span class={`tag ${item.kind}`}>{item.kind}</span></td>
-                <td>
-                  <a href={item.url}>{item.title}</a>
-                  {item.labels.length > 0 && (
-                    <span class="repo" style="display:block; margin-top: 4px;">
-                      {item.labels.map((label: string) => (
-                        <span class="tag" style="margin-right: 4px;">{label}</span>
-                      ))}
-                    </span>
-                  )}
-                </td>
-                <td class="num mono small muted" style="width: 70px;">#{item.number}</td>
-                <td class="num mono small dim" style="width: 90px;">{item.created_at.slice(0, 10)}</td>
-                <td class="num mono small dim" style="width: 90px;">{item.comments} 💬</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div class="grid cols-2">
+        {group.rows.map((item: any) => (
+          <a class="card" href={item.url} style="display: block;">
+            <p style="margin: 0 0 8px; display: flex; gap: 8px; align-items: center;">
+              <span class={`tag ${item.kind}`}>{item.kind}</span>
+              <span class="mono tiny dim">#{item.number}</span>
+              <span class="mono tiny dim" style="margin-left: auto;">{item.created_at.slice(0, 10)}</span>
+            </p>
+            <p style="margin: 0 0 10px; color: var(--text);">{item.title}</p>
+            <p class="mono tiny dim" style="margin: 0;">
+              {item.comments} comment{item.comments === 1 ? '' : 's'}
+              {item.labels.length > 0 && <> · {item.labels.join(' · ')}</>}
+            </p>
+          </a>
+        ))}
       </div>
     </section>
   ))}
 
   <section>
-    <p class="eyebrow">Why this page exists</p>
+    <p class="eyebrow">About this page</p>
     <div class="card">
       <p class="small" style="margin: 0 0 10px;">
-        A GitHub Projects board lives outside repositories, so it needs the <span class="mono">projects</span>
-        permission. The automation account is granted only <span class="mono">contents</span>,
+        A Projects board lives outside repositories, so it needs the <span class="mono">projects</span>
+        permission. The automation account holds only <span class="mono">contents</span>,
         <span class="mono">issues</span>, <span class="mono">pull_requests</span> and
-        <span class="mono">workflows</span> — reads work, writes return
-        <span class="mono">FORBIDDEN</span>. So instead of a board nobody updates, this page lists the same
-        items from the API every week, with a direct link on each one.
+        <span class="mono">workflows</span>: reads work, writes return <span class="mono">FORBIDDEN</span>.
+        Rather than a board nobody updates, this page rebuilds the same view from the API each week.
       </p>
-      <p class="tiny dim" style="margin: 0;">
-        Collected {fmtDayLong(data.generated_at.slice(0, 10))} · machine-readable at
-        <a href="/data/index.json">/data/index.json</a>
-      </p>
+      <p class="tiny dim" style="margin: 0;">Collected {fmtDayLong(data.generated_at.slice(0, 10))}</p>
     </div>
   </section>
 </Base>

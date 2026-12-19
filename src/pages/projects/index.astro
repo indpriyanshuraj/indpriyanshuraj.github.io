@@ -1,52 +1,58 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { allRepos, items, accounts, combined } from '../../lib/data';
+import { allRepos, items, cleanDescription, langColor, META_REPOS } from '../../lib/data';
 
 const counts = new Map<string, number>();
 for (const item of items) if (item.repo) counts.set(item.repo, (counts.get(item.repo) || 0) + 1);
 
-const originals = allRepos.filter((r: any) => !r.fork && !r.archived);
-const maintainedForks = allRepos.filter((r: any) => r.fork && !r.archived && (counts.get(r.full_name) || 0) > 0);
-const quiet = allRepos.filter((r: any) => r.fork && !r.archived && !((counts.get(r.full_name) || 0) > 0));
-const archived = allRepos.filter((r: any) => r.archived);
+const visible = allRepos.filter((r: any) => !META_REPOS.has(r.name));
+const active = visible.filter((r: any) => !r.archived && (counts.get(r.full_name) || 0) > 0);
+const quiet = visible.filter((r: any) => !r.archived && !((counts.get(r.full_name) || 0) > 0));
+const archived = visible.filter((r: any) => r.archived);
 
 const byActivity = (a: any, b: any) => (counts.get(b.full_name) || 0) - (counts.get(a.full_name) || 0);
-originals.sort(byActivity);
-maintainedForks.sort(byActivity);
+active.sort(byActivity);
 quiet.sort(byActivity);
+archived.sort(byActivity);
 
 const sections = [
-  { key: 'original', title: 'Original work', note: 'Repositories I own and built.', list: originals },
-  { key: 'fork', title: 'Forks I actually work in', note: 'Upstream code with my own commits, fixes or ports on top.', list: maintainedForks },
-  { key: 'quiet', title: 'Forks with no activity in this window', note: 'Kept for reference. Listed so the count is honest, not to pad it.', list: quiet },
+  { title: 'Active', note: 'Repositories with contributions in the last 12 months.', list: active },
+  { title: 'Quiet', note: 'No contributions in the last 12 months.', list: quiet },
 ];
-if (archived.length) sections.push({ key: 'archived', title: 'Archived', note: 'Read-only.', list: archived });
+if (archived.length) sections.push({ title: 'Archived', note: 'Read-only.', list: archived });
 ---
-<Base title="Projects" description="Every public repository across both accounts, with contribution counts.">
+<Base title="Projects" description="Every public repository across both accounts.">
   <section>
     <p class="eyebrow">Repositories</p>
     <h1>Projects</h1>
     <p class="lede">
-      {allRepos.length} public repositories across both accounts — {originals.length} original,
-      {maintainedForks.length} forks I have actually pushed to, {quiet.length} dormant forks.
-      Each page lists that repository's contributions from the last 12 months.
+      {visible.length} public repositories across both accounts. Each page lists that repository's
+      contributions from the last 12 months.
     </p>
+    <div class="grid cols-4" style="margin-top: 20px;">
+      <div class="stat lead"><div class="n">{visible.length}</div><div class="k">repositories</div></div>
+      <div class="stat"><div class="n">{visible.filter((r: any) => !r.fork).length}</div><div class="k">original</div></div>
+      <div class="stat"><div class="n">{visible.filter((r: any) => r.fork).length}</div><div class="k">forks</div></div>
+      <div class="stat"><div class="n">{active.length}</div><div class="k">active</div></div>
+    </div>
   </section>
 
   {sections.map((section) => (
     <section>
       <p class="eyebrow">{section.title} · {section.list.length}</p>
-      <p class="small muted" style="margin-top: -6px;">{section.note}</p>
+      <p class="small muted" style="margin: -6px 0 14px;">{section.note}</p>
       <div class="grid cols-2">
         {section.list.map((repo: any) => (
           <div class="card">
             <h3 style="margin-bottom: 6px;">
               <a href={`/projects/${repo.full_name.replace('/', '--')}/`}>{repo.name}</a>
-              {counts.get(repo.full_name) ? <span class="tag" style="margin-left: 8px;">{counts.get(repo.full_name)} items</span> : null}
+              {counts.get(repo.full_name) ? <span class="tag" style="margin-left: 8px;">{counts.get(repo.full_name)}</span> : null}
             </h3>
-            <p class="small muted" style="margin-bottom: 10px;">{repo.description || 'No description yet.'}</p>
+            <p class="small muted" style="margin-bottom: 12px;">{cleanDescription(repo.description, 'No description yet.')}</p>
             <p class="tiny mono dim">
-              {repo.language || 'mixed'} · {repo.stars}★ · {repo.forks} forks · {repo.size} KB · pushed {repo.pushed_at.slice(0, 10)}
+              <span class="lang-dot" style={`background:${langColor(repo.language)}`}></span>{repo.language || 'mixed'}
+              · {repo.stars}★ · {repo.forks} forks · {repo.pushed_at.slice(0, 10)}
+              {repo.fork ? ' · fork' : ''}
             </p>
           </div>
         ))}

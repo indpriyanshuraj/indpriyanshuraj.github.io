@@ -8,15 +8,60 @@ export const accounts: any = data.accounts;
 export const addons: any[] = data.external?.addons ?? [];
 export const calendar: any[] = data.calendar;
 export const languages: Record<string, number> = data.languages;
+export const openItems: any[] = data.open_items ?? [];
 
 export const allRepos: any[] = [...accounts.main.repos, ...accounts.bot.repos];
 
-export function repoUrl(full: string) {
-  return `https://github.com/${full}`;
+/** Repositories that describe the site itself, not the work. */
+export const META_REPOS = new Set(['indpriyanshuraj', 'indpriyanshuraj.github.io', 'indpriyanshuraj-bot']);
+
+const NOISE = [
+  /vibe.?cod/i,
+  /not recommend/i,
+  /don'?t use in production/i,
+  /not for production/i,
+  /may have many bugs/i,
+  /made (?:by|with) (?:sarvam )?ai/i,
+  /using (?:sarvam )?ai/i,
+  /experimental project/i,
+];
+
+/**
+ * Repository descriptions are written by hand and sometimes carry caveats
+ * ("vibe coded", "don't use in production"). Show the factual part only.
+ */
+export function cleanDescription(text: string | null | undefined, fallback = ''): string {
+  if (!text) return fallback;
+  const sentences = String(text)
+    .replace(/\s+/g, ' ')
+    .split(/(?<=[.!?])\s+/)
+    .filter((sentence) => !NOISE.some((pattern) => pattern.test(sentence)));
+  const kept = sentences.join(' ').trim();
+  return kept || fallback;
 }
 
-export function repoSlug(full: string) {
-  return full.replace('/', '--');
+export const LANG_COLORS: Record<string, string> = {
+  'C++': '#f34b7d',
+  C: '#555555',
+  Java: '#b07219',
+  Rust: '#dea584',
+  Python: '#3572a5',
+  TypeScript: '#3178c6',
+  JavaScript: '#f1e05a',
+  Shell: '#89e051',
+  HTML: '#e34c26',
+  Astro: '#ff5a03',
+  Kotlin: '#a97bff',
+  CMake: '#da3434',
+  GLSL: '#5686a5',
+};
+
+export function langColor(language: string | null | undefined): string {
+  return LANG_COLORS[language ?? ''] ?? '#8b95a3';
+}
+
+export function repoUrl(full: string) {
+  return `https://github.com/${full}`;
 }
 
 export function fmtDay(day: string) {
@@ -34,11 +79,6 @@ export function weekRange(week: any) {
   return `${fmtDay(week.start)} – ${fmtDay(week.end)}`;
 }
 
-export function weekYear(weekKey: string) {
-  return weekKey.split('-')[0];
-}
-
-/** Items grouped by ISO week, newest first, weeks in date order. */
 export function groupedByWeek(list: any[] = items) {
   const map = new Map<string, any[]>();
   for (const item of list) {
@@ -67,7 +107,6 @@ export function uniqueRepos(list: any[] = items) {
   return [...new Set(list.map((i) => i.repo).filter(Boolean))].sort((a: string, b: string) => a.localeCompare(b));
 }
 
-/** 53 columns x 7 rows of contribution days, Sunday-first, for the heatmap. */
 export function heatmapColumns() {
   const byDay = new Map(calendar.map((d: any) => [d.date, d]));
   if (!calendar.length) return [];
