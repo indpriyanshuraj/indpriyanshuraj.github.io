@@ -18,6 +18,9 @@ scripts/collect.py  →  src/data/site.json  →  Astro build  →  GitHub Pages
   `data/external.json`, which is edited by hand because CurseForge has no public API without
   a key and MCPEDL has none at all.
 - **`src/data/site.json`** is committed, so every weekly update is a readable diff.
+- **`/board/`** lists every open issue and pull request across both accounts. A real GitHub Projects
+  board needs the `projects` permission, which this account does not have (writes return `FORBIDDEN`),
+  so the same view is generated weekly instead.
 - **Astro** renders static HTML. Filtering on `/contributions/` is ~60 lines of vanilla JS over
   the rendered rows — no framework, no client-side data fetch, works offline.
 

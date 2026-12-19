@@ -279,6 +279,41 @@ def collect_account(role: str, login: str, since_dt: datetime, fast: bool):
     }
 
 
+def open_items(login: str):
+    """Open issues and pull requests across an account, via the search API."""
+    rows = []
+    for kind, qualifier in (("issue", "is:issue"), ("pr", "is:pull-request")):
+        page = 1
+        while page <= 5:
+            batch = gh(
+                f"search/issues?q=is:open+{qualifier}+user:{login}"
+                f"&per_page=100&page={page}&sort=created&order=desc"
+            )
+            if not batch or not batch.get("items"):
+                break
+            for item in batch["items"]:
+                repo = (item.get("repository_url") or "").replace(
+                    "https://api.github.com/repos/", ""
+                )
+                rows.append(
+                    {
+                        "number": item.get("number"),
+                        "title": item.get("title"),
+                        "url": item.get("html_url"),
+                        "repo": repo,
+                        "created_at": item.get("created_at"),
+                        "comments": item.get("comments"),
+                        "kind": kind,
+                        "labels": [label.get("name") for label in item.get("labels") or []],
+                        "account": login,
+                    }
+                )
+            if len(batch["items"]) < 100:
+                break
+            page += 1
+    return rows
+
+
 def main():
     fast = "--fast" in sys.argv
     now = datetime.now(timezone.utc)
@@ -344,6 +379,11 @@ def main():
         w["end"] = w["days"][-1]
     week_list = sorted(weeks.values(), key=lambda w: w["week"], reverse=True)
 
+    open_rows = []
+    for role, login in ACCOUNTS.items():
+        open_rows.extend(open_items(login))
+    open_rows.sort(key=lambda r: (r["repo"], r["kind"], -(r["number"] or 0)))
+
     all_repos = [r for d in accounts.values() for r in d["repos"]]
     combined = {
         "contributions": sum(d["totals"]["contributions"] for d in accounts.values()),
@@ -373,6 +413,7 @@ def main():
         "languages": dict(sorted(languages.items(), key=lambda kv: -kv[1])),
         "calendar": sorted(calendar.values(), key=lambda d: d["date"]),
         "weeks": week_list,
+        "open_items": open_rows,
         "items": items,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
