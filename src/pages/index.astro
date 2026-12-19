@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Social from '../components/Social.astro';
 import {
   data, items, weeks, combined, accounts, addons, languages,
   fmtDay, weekRange, heatmapColumns, level, cleanDescription, langColor, META_REPOS,
@@ -39,6 +40,14 @@ const langTotal = Object.values(languages).reduce((a, b) => a + b, 0) || 1;
       <a class="pill" href="/addons/">Addons</a>
       <a class="pill" href="/atom.xml">Atom</a>
     </div>
+  </section>
+
+  <section class="theme-home">
+    <p class="eyebrow">Elsewhere</p>
+    <Social />
+    <p class="tiny dim" style="margin: 14px 0 0;">
+      This list is generated from <span class="mono">data/social.md</span> — adding a link there adds it here.
+    </p>
   </section>
 
   <section class="theme-home">

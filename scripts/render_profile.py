@@ -9,6 +9,7 @@ Everything is drawn from the collected data — no third-party badge services.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -58,6 +59,48 @@ def clean(text: str) -> str:
 def clip(text: str, limit: int) -> str:
     text = " ".join(str(text).split())
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def parse_social(path: Path):
+    """Read data/social.md: `## Name` blocks with one markdown link and one <svg>."""
+    if not path.exists():
+        return []
+    text = path.read_text()
+    links = []
+    for block in re.split(r"^##\s+", text, flags=re.M)[1:]:
+        lines = block.splitlines()
+        name = lines[0].strip()
+        body = "\n".join(lines[1:])
+        link = re.search(r"\[([^\]]+)\]\(([^)\s]+)\)", body)
+        icon = re.search(r"<svg[\s\S]*?</svg>", body)
+        if not (name and link and icon):
+            continue
+        slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+        links.append(
+            {
+                "name": name,
+                "url": link.group(2),
+                "label": link.group(1),
+                "slug": slug,
+                "icon": " ".join(icon.group(0).split()),
+            }
+        )
+    return links
+
+
+ICON_TINT = "#9aa4b2"
+
+
+def write_icons(links, out_dir: Path):
+    """Write one standalone SVG per link, with currentColor resolved for <img> use."""
+    icons = out_dir / "assets" / "icons"
+    icons.mkdir(parents=True, exist_ok=True)
+    for link in links:
+        svg = link["icon"].replace("currentColor", ICON_TINT)
+        if 'xmlns=' not in svg:
+            svg = svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"', 1)
+        (icons / f"{link['slug']}.svg").write_text(svg + "\n")
+    return len(links)
 
 
 def card(height: int, body: str, title: str) -> str:
@@ -260,6 +303,14 @@ def readme(data) -> str:
         if len(featured) == 4:
             break
 
+    social_links = parse_social(ROOT / "data" / "social.md")
+    social_row = " · ".join(
+        f'<a href="{link["url"]}"><img src="./assets/icons/{link["slug"]}.svg" width="15" height="15" '
+        f'alt="" /> {link["name"]}</a>'
+        for link in social_links
+    )
+    email = next((link for link in social_links if link["url"].startswith("mailto:")), None)
+
     addon_lines = []
     for addon in addons:
         addon_lines.append(
@@ -339,7 +390,13 @@ issue and addon release from both of my accounts is logged, filterable, at
 
 ## Elsewhere
 
-[GitHub]({REPO}) · [Contribution log]({SITE}) · [CurseForge]({data['external']['links']['curseforge']}) · [MCPEDL]({data['external']['links']['mcpedl']}) · [Bot site](https://indpriyanshuraj-bot.github.io/)
+<p align="center">
+{social_row}
+</p>
+
+<p align="center">
+<sub>Built from <span class="mono">data/social.md</span> — {len(social_links)} links{", contact " + email["url"].replace("mailto:", "") if email else ""}.</sub>
+</p>
 
 <sub>README and every card above are generated from the GitHub API by a weekly workflow — {c['items']} items logged, last updated {updated}.</sub>
 """
@@ -357,7 +414,8 @@ def main() -> None:
     (assets / "latest.svg").write_text(latest(data))
     (assets / "stack.svg").write_text(stack(data))
     (out / "README.md").write_text(readme(data))
-    print(f"rendered profile -> {out}")
+    written = write_icons(parse_social(ROOT / "data" / "social.md"), out)
+    print(f"rendered profile -> {out} ({written} icons)")
 
 
 if __name__ == "__main__":

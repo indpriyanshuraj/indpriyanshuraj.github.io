@@ -1,6 +1,7 @@
 ---
 import '../styles/tokens.css';
 import site from '../data/site.json';
+import Social from '../components/Social.astro';
 
 interface Props {
   title: string;
@@ -56,13 +57,13 @@ const isCurrent = (href: string) => (href === '/' ? current === '/' : current.st
     </main>
     <footer class="site-foot">
       <div class="wrap">
-        <span class="mono tiny">data {(site as any).generated_at.slice(0, 10)} · weekly</span>
-        <a class="mono tiny" href="/atom.xml">atom</a>
-        <a class="mono tiny" href="/data/index.json">json</a>
-        <a class="mono tiny" href="https://github.com/indpriyanshuraj">github</a>
-        <span class="sep"></span>
-        <a class="mono tiny" href="https://www.curseforge.com/members/indpriyanshuraj/projects">curseforge</a>
-        <a class="mono tiny" href="https://mcpedl.com/user/indpriyanshuraj/">mcpedl</a>
+        <Social size="sm" />
+        <p class="mono tiny dim" style="margin: 14px 0 0; width: 100%;">
+          data {(site as any).generated_at.slice(0, 10)} · rebuilt weekly ·
+          <a href="/atom.xml">atom</a> ·
+          <a href="/data/index.json">json</a> ·
+          <a href="/uses/">how this is built</a>
+        </p>
       </div>
     </footer>
   </body>

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { languages, combined, accounts, langColor } from '../lib/data';
+import Social from '../components/Social.astro';
 
 const langTotal = Object.values(languages).reduce((a, b) => a + b, 0) || 1;
 const stack = Object.entries(languages);
@@ -79,6 +80,8 @@ const stack = Object.entries(languages);
         <a class="pill" href="/atom.xml">Atom feed</a>
         <a class="pill" href="/data/index.json">JSON</a>
       </div>
+      <p class="small muted" style="margin: 18px 0 12px;">Social links come from <span class="mono">data/social.md</span>:</p>
+      <Social size="sm" />
     </div>
   </section>
 </Base>

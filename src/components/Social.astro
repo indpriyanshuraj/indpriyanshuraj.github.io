@@ -1,0 +1,77 @@
+---
+import { social } from '../lib/social';
+
+interface Props {
+  /** Which links to show; defaults to all of them. */
+  only?: string[];
+  size?: 'sm' | 'md';
+}
+const { only, size = 'md' } = Astro.props;
+const links = only ? social.filter((link) => only.includes(link.slug)) : social;
+const external = (url: string) => url.startsWith('http');
+---
+<ul class={`social social-${size}`}>
+  {links.map((link) => (
+    <li>
+      <a
+        href={link.url}
+        title={link.name}
+        {...(external(link.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        <span class="social-icon" aria-hidden="true" set:html={link.icon} />
+        <span class="social-name">{link.name}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .social a {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 42px;
+    padding: 9px 14px 9px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--text-2);
+    font: 500 13px/1 var(--mono);
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+  .social a:hover {
+    color: var(--text);
+    border-color: var(--a-line);
+    background: var(--surface-2);
+  }
+  .social-icon {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    color: var(--a);
+  }
+  .social-icon :global(svg) {
+    width: 18px;
+    height: 18px;
+    display: block;
+  }
+  .social-sm a {
+    min-height: 34px;
+    padding: 6px 11px 6px 9px;
+    font-size: 12px;
+    gap: 7px;
+  }
+  .social-sm .social-icon,
+  .social-sm .social-icon :global(svg) {
+    width: 15px;
+    height: 15px;
+  }
+</style>
