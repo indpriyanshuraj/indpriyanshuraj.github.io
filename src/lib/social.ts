@@ -1,4 +1,7 @@
-import { readFileSync } from 'node:fs';
+// `?raw` inlines the file at build time. Reading it with fs at runtime breaks in
+// CI, where the bundled module lives inside dist/ and the relative path no longer
+// points at the repository root.
+import socialMarkdown from '../../data/social.md?raw';
 
 export interface SocialLink {
   name: string;
@@ -7,8 +10,6 @@ export interface SocialLink {
   slug: string;
   icon: string;
 }
-
-const FILE = new URL('../../data/social.md', import.meta.url);
 
 function slugify(name: string): string {
   return name
@@ -45,7 +46,7 @@ export function parseSocial(markdown: string): SocialLink[] {
   return links;
 }
 
-export const social: SocialLink[] = parseSocial(readFileSync(FILE, 'utf8'));
+export const social: SocialLink[] = parseSocial(socialMarkdown);
 
 export function socialBySlug(slug: string): SocialLink | undefined {
   return social.find((link) => link.slug === slug);
