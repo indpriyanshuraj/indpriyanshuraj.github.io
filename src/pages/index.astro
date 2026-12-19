@@ -1,0 +1,196 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  data, items, weeks, combined, accounts, addons, languages,
+  fmtDay, fmtDayLong, weekRange, repoUrl, heatmapColumns, level, groupedByWeek,
+} from '../lib/data';
+
+const cols = heatmapColumns();
+const thisWeek = weeks[0];
+const recent = items.slice(0, 12);
+const topRepos = accounts.main.repos
+  .filter((r: any) => !r.fork)
+  .sort((a: any, b: any) => b.stars - a.stars || (a.pushed_at < b.pushed_at ? 1 : -1))
+  .slice(0, 6);
+const year = new Date().getUTCFullYear();
+const activeDays = data.calendar.filter((d: any) => d.total > 0).length;
+const streak = (() => {
+  let run = 0;
+  const days = [...data.calendar].reverse();
+  for (const d of days) {
+    if (d.total > 0) run++;
+    else if (run > 0) break;
+  }
+  return run;
+})();
+const langTop = Object.entries(languages).slice(0, 6);
+const langTotal = Object.values(languages).reduce((a, b) => a + b, 0) || 1;
+---
+<Base title="Priyanshu Raj" description="Contributions, projects and addons from indpriyanshuraj and indpriyanshuraj-bot.">
+  <section>
+    <p class="eyebrow">Minecraft Bedrock tooling · Termux · India</p>
+    <h1>Priyanshu Raj</h1>
+    <p class="lede">
+      I build Bedrock addons, native mods and the tooling around them — on a phone, with Termux,
+      C++, Java, Rust and TypeScript. This site is the full log: every commit, pull request,
+      review, issue and addon release from both of my accounts, searchable.
+    </p>
+    <div class="pills" style="margin: 20px 0 6px;">
+      <a class="pill solid" href="/contributions/">All {combined.items} contributions →</a>
+      <a class="pill" href="https://github.com/indpriyanshuraj">github</a>
+      <a class="pill" href="https://www.curseforge.com/members/indpriyanshuraj/projects">curseforge</a>
+      <a class="pill" href="https://mcpedl.com/user/indpriyanshuraj/">mcpedl</a>
+      <a class="pill" href="/atom.xml">atom feed</a>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Last 12 months, both accounts</p>
+    <div class="grid cols-4">
+      <div class="stat accent"><div class="n">{combined.contributions}</div><div class="k">contributions</div></div>
+      <div class="stat"><div class="n">{combined.commits}</div><div class="k">commits</div></div>
+      <div class="stat"><div class="n">{combined.prs}</div><div class="k">pull requests</div></div>
+      <div class="stat"><div class="n">{combined.reviews}</div><div class="k">reviews</div></div>
+      <div class="stat"><div class="n">{combined.issues}</div><div class="k">issues</div></div>
+      <div class="stat"><div class="n">{combined.stars}</div><div class="k">stars received</div></div>
+      <div class="stat"><div class="n">{combined.repos}</div><div class="k">public repos</div></div>
+      <div class="stat"><div class="n">{combined.downloads.toLocaleString('en-IN')}</div><div class="k">addon downloads</div></div>
+    </div>
+
+    <div class="card" style="margin-top: 14px;">
+      <div class="heat" role="img" aria-label="Contribution activity over the last 12 months">
+        {cols.map((col) => (
+          <div class="col">
+            {col.map((cell: any) => (
+              <i class={cell.future ? '' : level(cell.total)} title={`${cell.date}: ${cell.total}`}></i>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div class="pills" style="margin-top: 12px;">
+        <span class="tiny mono muted">{activeDays} active days</span>
+        <span class="tiny mono muted">·</span>
+        <span class="tiny mono muted">current streak {streak} day{streak === 1 ? '' : 's'}</span>
+        <span class="tiny mono muted">·</span>
+        <span class="tiny mono muted">{items.length} items individually logged</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">This week · {thisWeek.week}</p>
+    <div class="grid cols-2">
+      <div class="card">
+        <h2 style="margin-bottom: 6px;">{thisWeek.count} contributions</h2>
+        <p class="small muted mono" style="margin-bottom: 14px;">{weekRange(thisWeek)}</p>
+        <table>
+          <tbody>
+            {Object.entries(thisWeek.by_type).sort((a: any, b: any) => b[1] - a[1]).map(([type, count]) => (
+              <tr><td class="mono small">{type}</td><td class="num">{count as number}</td></tr>
+            ))}
+            {Object.entries(thisWeek.by_source).sort((a: any, b: any) => b[1] - a[1]).map(([source, count]) => (
+              <tr><td class="mono small muted">{source}</td><td class="num muted">{count as number}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="small" style="margin: 14px 0 0;"><a href={`/week/${thisWeek.week}/`}>Open the week →</a></p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom: 10px;">Latest activity</h3>
+        <ul class="rows">
+          {recent.slice(0, 6).map((item: any) => (
+            <li class="row">
+              <span class="date">{fmtDay(item.day)}</span>
+              <span><span class={`tag ${item.type}`}>{item.type}</span></span>
+              <span class="title">
+                <a href={item.url}>{item.title}</a>
+                <span class="repo"> · <a href={`/projects/${item.repo.replace('/', '--')}/`}>{item.repo}</a></span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Accounts</p>
+    <div class="grid cols-2">
+      {Object.entries(accounts).map(([role, acc]: any) => (
+        <div class="card">
+          <h3 style="margin-bottom: 4px;">
+            <a href={acc.profile.html_url}>{acc.login}</a>
+            {role === 'bot' && <span class="tag bot" style="margin-left: 8px;">machine</span>}
+          </h3>
+          <p class="small muted" style="margin-bottom: 12px;">{acc.profile.bio}</p>
+          <table>
+            <tbody>
+              <tr><td class="small muted">contributions</td><td class="num">{acc.totals.contributions}</td></tr>
+              <tr><td class="small muted">commits</td><td class="num">{acc.totals.commits}</td></tr>
+              <tr><td class="small muted">pull requests</td><td class="num">{acc.totals.prs}</td></tr>
+              <tr><td class="small muted">reviews</td><td class="num">{acc.totals.reviews}</td></tr>
+              <tr><td class="small muted">issues</td><td class="num">{acc.totals.issues}</td></tr>
+              <tr><td class="small muted">public repos</td><td class="num">{acc.repos.length}</td></tr>
+              <tr><td class="small muted">member since</td><td class="num">{acc.profile.created_at.slice(0, 10)}</td></tr>
+            </tbody>
+          </table>
+          {role === 'bot' && <p class="tiny dim" style="margin: 12px 0 0;"><a href="/bot/">What the bot does →</a></p>}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Addons · CurseForge + MCPEDL</p>
+    <div class="grid cols-2">
+      {addons.map((addon: any) => (
+        <div class="card">
+          <h3 style="margin-bottom: 6px;"><a href={addon.curseforge}>{addon.name}</a></h3>
+          <p class="small muted" style="margin-bottom: 12px;">{addon.summary}</p>
+          <p class="tiny mono dim" style="margin-bottom: 12px;">
+            {addon.kind} · {addon.version} · {addon.downloads} downloads · {addon.license}
+          </p>
+          <div class="pills">
+            <a class="pill" href={addon.curseforge}>curseforge</a>
+            <a class="pill" href={addon.mcpedl}>mcpedl</a>
+          </div>
+        </div>
+      ))}
+    </div>
+    <p class="tiny dim" style="margin-top: 12px;">
+      Download counts are read by hand from CurseForge — last checked {data.external.downloads_as_of}.
+    </p>
+  </section>
+
+  <section>
+    <p class="eyebrow">Repositories</p>
+    <div class="grid cols-2">
+      {topRepos.map((repo: any) => (
+        <div class="card">
+          <h3 style="margin-bottom: 6px;"><a href={`/projects/${repo.full_name.replace('/', '--')}/`}>{repo.name}</a></h3>
+          <p class="small muted" style="margin-bottom: 10px;">{repo.description || 'No description yet.'}</p>
+          <p class="tiny mono dim">
+            {repo.language || 'mixed'} · {repo.stars}★ · {repo.forks} forks · pushed {repo.pushed_at.slice(0, 10)}
+          </p>
+        </div>
+      ))}
+    </div>
+    <p class="small" style="margin-top: 14px;"><a href="/projects/">All {combined.repos} repositories →</a></p>
+  </section>
+
+  <section>
+    <p class="eyebrow">Stack, by repo count</p>
+    <div class="card">
+      {langTop.map(([lang, count]) => (
+        <div style="display: grid; grid-template-columns: 110px 1fr 44px; gap: 12px; align-items: center; padding: 5px 0;">
+          <span class="mono small">{lang}</span>
+          <span style="height: 8px; border-radius: 4px; background: var(--panel-2); overflow: hidden; display: block;">
+            <span style={`display:block; height:100%; width:${Math.round((Number(count) / langTotal) * 100)}%; background: var(--accent);`}></span>
+          </span>
+          <span class="mono tiny dim" style="text-align: right;">{count as number}</span>
+        </div>
+      ))}
+      <p class="tiny dim" style="margin: 14px 0 0;">Primary language of each public repo, both accounts. <a href="/uses/">Full setup →</a></p>
+    </div>
+  </section>
+</Base>

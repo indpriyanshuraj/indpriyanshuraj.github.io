@@ -1,0 +1,41 @@
+{
+  "updated": "2026-12-19",
+  "downloads_as_of": "2026-12-19",
+  "note": "CurseForge has no public API without a key and MCPEDL has no API at all, so these numbers are kept by hand. Both links for each addon follow the same slug on both sites, which is how MCPEDL and CurseForge pair a project.",
+  "links": {
+    "curseforge": "https://www.curseforge.com/members/indpriyanshuraj/projects",
+    "mcpedl": "https://mcpedl.com/user/indpriyanshuraj/"
+  },
+  "addons": [
+    {
+      "name": "Precise Decimal XP",
+      "slug": "precise-decimal-xp",
+      "kind": "Resource pack",
+      "version": "v1.0.0",
+      "downloads": 718,
+      "published": "2026-06-25",
+      "updated": "2026-06-25",
+      "license": "Apache-2.0",
+      "game": "Minecraft Bedrock 1.21.110+",
+      "summary": "Shows XP levels with 0 to 6 decimal places, chosen with subpacks. Resource-pack only, achievement friendly, no cheats or experiments.",
+      "curseforge": "https://www.curseforge.com/minecraft-bedrock/texture-packs/precise-decimal-xp",
+      "mcpedl": "https://mcpedl.com/precise-decimal-xp/",
+      "github": "https://github.com/indpriyanshuraj/PreciseDecimalXP-Bedrock"
+    },
+    {
+      "name": "XP = Death",
+      "slug": "xp-death",
+      "kind": "Script addon",
+      "version": "v1.0.1",
+      "downloads": 834,
+      "published": "2026-05-12",
+      "updated": "2026-05-15",
+      "license": "Apache-2.0",
+      "game": "Minecraft Bedrock 1.26.10+",
+      "summary": "Gaining a single XP orb kills you. Five server-wide modes from Solo Suffering to Russian Roulette, configured in-game with /xpdeath:settings.",
+      "curseforge": "https://www.curseforge.com/minecraft-bedrock/scripts/xp-death",
+      "mcpedl": "https://mcpedl.com/xp-death/",
+      "github": "https://github.com/indpriyanshuraj/xp-death-bedrock"
+    }
+  ]
+}

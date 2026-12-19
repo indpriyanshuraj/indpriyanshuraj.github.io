@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import { addons, data } from '../lib/data';
+
+const totalDownloads = addons.reduce((sum: number, a: any) => sum + (a.downloads || 0), 0);
+const asOf = data.external.downloads_as_of;
+---
+<Base title="Addons" description="Minecraft Bedrock addons on CurseForge and MCPEDL.">
+  <section>
+    <p class="eyebrow">CurseForge + MCPEDL</p>
+    <h1>Addons</h1>
+    <p class="lede">
+      {addons.length} published Minecraft Bedrock projects, {totalDownloads.toLocaleString('en-IN')} downloads combined.
+      Each one is listed on both CurseForge and MCPEDL under the same slug — both links are below.
+    </p>
+  </section>
+
+  {addons.map((addon: any) => (
+    <section>
+      <p class="eyebrow">{addon.kind} · {addon.version}</p>
+      <h2>{addon.name}</h2>
+      <p class="lede">{addon.summary}</p>
+      <div class="grid cols-4" style="margin: 18px 0;">
+        <div class="stat accent"><div class="n">{addon.downloads}</div><div class="k">downloads</div></div>
+        <div class="stat"><div class="n">{addon.published.slice(0, 7)}</div><div class="k">published</div></div>
+        <div class="stat"><div class="n">{addon.updated.slice(0, 7)}</div><div class="k">last update</div></div>
+        <div class="stat"><div class="n">{addon.license}</div><div class="k">license</div></div>
+      </div>
+      <div class="pills">
+        <a class="pill solid" href={addon.curseforge}>curseforge →</a>
+        <a class="pill solid" href={addon.mcpedl}>mcpedl →</a>
+        {addon.github && <a class="pill" href={addon.github}>source</a>}
+      </div>
+      <div class="card" style="margin-top: 16px;">
+        <table>
+          <tbody>
+            <tr><td class="small muted">slug</td><td class="mono small">{addon.slug}</td></tr>
+            <tr><td class="small muted">curseforge</td><td class="mono small"><a href={addon.curseforge}>{addon.curseforge.replace('https://www.curseforge.com', '')}</a></td></tr>
+            <tr><td class="small muted">mcpedl</td><td class="mono small"><a href={addon.mcpedl}>{addon.mcpedl.replace('https://mcpedl.com', '')}</a></td></tr>
+            <tr><td class="small muted">game</td><td class="mono small">{addon.game}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+
+  <section>
+    <p class="eyebrow">How these numbers stay honest</p>
+    <div class="card">
+      <p class="small" style="margin: 0;">
+        CurseForge exposes no public API without a key and MCPEDL exposes none at all, so download counts
+        and release dates live in a hand-maintained file in the repository
+        (<span class="mono">data/external.json</span>) instead of being scraped. Last checked <span class="mono">{asOf}</span>.
+        Everything else on this site is generated from the GitHub API.
+      </p>
+    </div>
+  </section>
+</Base>

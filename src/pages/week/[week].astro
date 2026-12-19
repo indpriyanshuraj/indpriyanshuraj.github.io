@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import { weeks, items, weekRange } from '../../lib/data';
+
+export function getStaticPaths() {
+  return weeks.map((week: any, index: number) => ({
+    params: { week: week.week },
+    props: {
+      week,
+      rows: items.filter((i: any) => i.week === week.week),
+      prev: weeks[index + 1] ?? null,
+      next: weeks[index - 1] ?? null,
+    },
+  }));
+}
+
+const { week, rows, prev, next } = Astro.props;
+const byType = Object.entries(week.by_type).sort((a: any, b: any) => b[1] - a[1]);
+const bySource = Object.entries(week.by_source).sort((a: any, b: any) => b[1] - a[1]);
+const byRepo = rows.reduce((acc: Record<string, number>, row: any) => {
+  if (row.repo) acc[row.repo] = (acc[row.repo] || 0) + 1;
+  return acc;
+}, {});
+---
+<Base title={`Week ${week.week}`} description={`${week.count} contributions in ISO week ${week.week}.`}>
+  <section>
+    <p class="eyebrow">Week log</p>
+    <h1>{week.week}</h1>
+    <p class="lede">{weekRange(week)} · {week.count} contributions across {Object.keys(byRepo).length} repositories.</p>
+    <div class="pills" style="margin-top: 18px;">
+      {byType.map(([type, count]) => <span class="pill"><span class={`tag ${type}`}>{type}</span> {count as number}</span>)}
+      {bySource.map(([source, count]) => <span class="pill">{source} · {count as number}</span>)}
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Items</p>
+    <ul class="rows">
+      {rows.map((item: any) => (
+        <li class="row">
+          <span class="date">{item.day}</span>
+          <span><span class={`tag ${item.type}`}>{item.type}</span></span>
+          <span class="title">
+            {item.url ? <a href={item.url}>{item.title}</a> : <span>{item.title}</span>}
+            {item.repo && (
+              <span class="repo">
+                {' '}·{' '}
+                {item.org === 'addons'
+                  ? <a href="/addons/">{item.repo}</a>
+                  : <a href={`/projects/${item.repo.replace('/', '--')}/`}>{item.repo}</a>}
+              </span>
+            )}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <div class="pills" style="justify-content: space-between;">
+      {prev ? <a class="pill" href={`/week/${prev.week}/`}>← {prev.week}</a> : <span></span>}
+      <a class="pill" href="/contributions/">all contributions</a>
+      {next ? <a class="pill" href={`/week/${next.week}/`}>{next.week} →</a> : <span></span>}
+    </div>
+  </section>
+</Base>

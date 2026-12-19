@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import { languages, combined, accounts } from '../lib/data';
+
+const langTotal = Object.values(languages).reduce((a, b) => a + b, 0) || 1;
+const stack = Object.entries(languages);
+---
+<Base title="Uses" description="The setup: Termux on Android, native toolchains, Minecraft Bedrock modding.">
+  <section>
+    <p class="eyebrow">The setup</p>
+    <h1>Uses</h1>
+    <p class="lede">
+      Everything here is built on an Android phone through Termux — no laptop in the loop.
+      That constraint shapes the whole toolchain: fast builds, small binaries, and tooling I can
+      read and fix on a 6-inch screen.
+    </p>
+  </section>
+
+  <section>
+    <p class="eyebrow">Environment</p>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Termux on Android</h3>
+        <p class="small muted" style="margin: 0;">
+          The terminal is the IDE. clang and CMake for native code, OpenJDK for Java, Rust and Zig
+          toolchains installed side by side, git for everything.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Bedrock modding</h3>
+        <p class="small muted" style="margin: 0;">
+          Native C++ mods for Minecraft Bedrock on Android, reverse-engineering tooling, and
+          behaviour-pack scripts in TypeScript where the Script API fits better than a hook.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Languages, by repository count</p>
+    <div class="card">
+      {stack.map(([lang, count]) => (
+        <div style="display: grid; grid-template-columns: 120px 1fr 44px; gap: 12px; align-items: center; padding: 6px 0;">
+          <span class="mono small">{lang}</span>
+          <span style="height: 8px; border-radius: 4px; background: var(--panel-2); overflow: hidden; display: block;">
+            <span style={`display:block; height:100%; width:${Math.round((Number(count) / langTotal) * 100)}%; background: var(--accent);`}></span>
+          </span>
+          <span class="mono tiny dim" style="text-align: right;">{count as number}</span>
+        </div>
+      ))}
+      <p class="tiny dim" style="margin: 14px 0 0;">
+        Counted from the primary language GitHub reports for each of the {combined.repos} public repositories
+        across both accounts — not a claim about proficiency.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Working rules</p>
+    <div class="card">
+      <ul class="small muted" style="margin: 0; padding-left: 18px;">
+        <li>Build for the phone first; if it is not usable one-handed, it is not finished.</li>
+        <li>Ship the source with the pack — every addon links to its repository.</li>
+        <li>Automation runs under a separate machine account ({accounts.bot.login}), never mixed into the main history.</li>
+        <li>Documentation is part of the release, not an afterthought.</li>
+      </ul>
+    </div>
+  </section>
+</Base>

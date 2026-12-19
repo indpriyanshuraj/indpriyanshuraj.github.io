@@ -1,0 +1,86 @@
+---
+import Base from '../../layouts/Base.astro';
+import { allRepos, items, accounts } from '../../lib/data';
+
+export function getStaticPaths() {
+  return allRepos.map((repo: any) => ({
+    params: { slug: repo.full_name.replace('/', '--') },
+    props: { repo, rows: items.filter((i: any) => i.repo === repo.full_name) },
+  }));
+}
+
+const { repo, rows } = Astro.props;
+const owner = repo.full_name.split('/')[0];
+const account = accounts.main.login === owner ? accounts.main : accounts.bot;
+const byType = rows.reduce((acc: Record<string, number>, row: any) => {
+  acc[row.type] = (acc[row.type] || 0) + 1;
+  return acc;
+}, {});
+const added = new Date(repo.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+---
+<Base title={repo.name} description={repo.description || `${repo.full_name} — contributions and metadata.`}>
+  <section>
+    <p class="eyebrow">{repo.fork ? 'Fork' : 'Repository'} · {owner}</p>
+    <h1>{repo.name}</h1>
+    <p class="lede">{repo.description || 'No description yet.'}</p>
+    <div class="pills" style="margin-top: 18px;">
+      <a class="pill solid" href={repo.url}>github →</a>
+      {repo.homepage && <a class="pill" href={repo.homepage}>homepage</a>}
+      {rows.length > 0 && <a class="pill" href={`/contributions/?repo=${repo.full_name}`}>{rows.length} contributions</a>}
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Metadata</p>
+    <div class="grid cols-4">
+      <div class="stat"><div class="n">{repo.stars}</div><div class="k">stars</div></div>
+      <div class="stat"><div class="n">{repo.forks}</div><div class="k">forks</div></div>
+      <div class="stat"><div class="n">{repo.size}</div><div class="k">size (KB)</div></div>
+      <div class="stat"><div class="n">{rows.length}</div><div class="k">items logged</div></div>
+    </div>
+    <div class="card" style="margin-top: 14px;">
+      <table>
+        <tbody>
+          <tr><td class="small muted">full name</td><td class="mono small">{repo.full_name}</td></tr>
+          <tr><td class="small muted">language</td><td class="mono small">{repo.language || '—'}</td></tr>
+          <tr><td class="small muted">license</td><td class="mono small">{repo.license || '—'}</td></tr>
+          <tr><td class="small muted">created</td><td class="mono small">{added}</td></tr>
+          <tr><td class="small muted">last push</td><td class="mono small">{repo.pushed_at.slice(0, 10)}</td></tr>
+          <tr><td class="small muted">owned by</td><td class="mono small"><a href={account.profile.html_url}>{account.login}</a></td></tr>
+          {repo.topics.length > 0 && <tr><td class="small muted">topics</td><td class="mono small">{repo.topics.join(', ')}</td></tr>}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Contributions here · {rows.length}</p>
+    {rows.length === 0
+      ? <p class="empty">No contributions logged in the last 12 months.</p>
+      : <>
+          <div class="pills" style="margin-bottom: 12px;">
+            {Object.entries(byType).map(([type, count]) => (
+              <span class="pill"><span class={`tag ${type}`}>{type}</span> {count as number}</span>
+            ))}
+          </div>
+          <ul class="rows">
+            {rows.slice(0, 60).map((item: any) => (
+              <li class="row">
+                <span class="date">{item.day}</span>
+                <span><span class={`tag ${item.type}`}>{item.type}</span></span>
+                <span class="title">
+                  {item.url ? <a href={item.url}>{item.title}</a> : <span>{item.title}</span>}
+                  {item.meta && item.type !== 'release' ? <span class="repo"> · {item.meta}</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {rows.length > 60 && <p class="small" style="margin-top: 12px;"><a href={`/contributions/?repo=${repo.full_name}`}>See all {rows.length} →</a></p>}
+        </>
+    }
+  </section>
+
+  <section>
+    <a class="pill" href="/projects/">← all projects</a>
+  </section>
+</Base>

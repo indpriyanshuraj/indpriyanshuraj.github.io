@@ -1,0 +1,16 @@
+{
+  "name": "indpriyanshuraj.github.io",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "collect": "python3 scripts/collect.py"
+  },
+  "devDependencies": {
+    "astro": "^5.14.1",
+    "@astrojs/sitemap": "^3.6.0"
+  }
+}

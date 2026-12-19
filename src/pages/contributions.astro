@@ -1,0 +1,184 @@
+---
+import Base from '../layouts/Base.astro';
+import { items, groupedByWeek, uniqueRepos, combined, accounts, weekRange } from '../lib/data';
+
+const groups = groupedByWeek(items);
+const repos = uniqueRepos(items);
+const sources = [
+  ['indpriyanshuraj', `${accounts.main.login} (main)`],
+  ['indpriyanshuraj-bot', `${accounts.bot.login} (bot)`],
+  ['addons', 'CurseForge / MCPEDL'],
+];
+const types = ['commit', 'pr', 'issue', 'review', 'release'];
+const restricted = accounts.main.totals.restricted + accounts.bot.totals.restricted;
+---
+<Base title="Contributions" description={`Every commit, pull request, issue, review and addon release across ${items.length} entries.`}>
+  <section>
+    <p class="eyebrow">The log</p>
+    <h1>Every contribution</h1>
+    <p class="lede">
+      {items.length} individually logged items across both accounts, newest first and grouped by ISO week.
+      Filter by account, type or repository, or search titles — the filter state lives in the URL, so any view is a link you can share.
+    </p>
+  </section>
+
+  <div class="filters">
+    <div>
+      <label for="q">Search</label>
+      <input id="q" type="search" placeholder="fullbright, workflow, xp…" autocomplete="off" />
+    </div>
+    <div>
+      <label for="source">Source</label>
+      <select id="source">
+        <option value="">all sources</option>
+        {sources.map(([value, label]) => <option value={value}>{label}</option>)}
+      </select>
+    </div>
+    <div>
+      <label for="type">Type</label>
+      <select id="type">
+        <option value="">all types</option>
+        {types.map((t) => <option value={t}>{t}</option>)}
+      </select>
+    </div>
+    <div>
+      <label for="repo">Repository</label>
+      <select id="repo">
+        <option value="">all repositories</option>
+        {repos.map((r) => <option value={r}>{r}</option>)}
+      </select>
+    </div>
+  </div>
+
+  <div class="list-meta">
+    <strong id="shown">{items.length}</strong>
+    <span id="of">of {items.length} items</span>
+    <span class="dim" id="reset-wrap" hidden>· <a href="/contributions/" id="reset">reset filters</a></span>
+  </div>
+
+  <div id="groups">
+    {groups.map((group, index) => (
+      <details class="week-group" open={index < 3} data-week={group.week}>
+        <summary>
+          <span class="wk">{group.week}</span>
+          <span class="dim">{group.meta ? weekRange(group.meta) : ''}</span>
+          <span class="cnt">{group.rows.length} item{group.rows.length === 1 ? '' : 's'}</span>
+        </summary>
+        <ul class="rows">
+          {group.rows.map((item: any) => (
+            <li
+              class="row"
+              data-source={item.source}
+              data-type={item.type}
+              data-repo={item.repo}
+              data-text={`${item.title} ${item.repo}`.toLowerCase()}
+            >
+              <span class="date">{item.day}</span>
+              <span>
+                <span class={`tag ${item.type}`}>{item.type}</span>
+                {item.source === 'indpriyanshuraj-bot' && <span class="tag bot" style="margin-left: 6px;">bot</span>}
+              </span>
+              <span class="title">
+                {item.url
+                  ? <a href={item.url}>{item.title}</a>
+                  : <span>{item.title}</span>}
+                {item.repo && (
+                  <span class="repo">
+                    {' '}·{' '}
+                    {item.org === 'addons'
+                      ? <a href="/addons/">{item.repo}</a>
+                      : <a href={`/projects/${item.repo.replace('/', '--')}/`}>{item.repo}</a>}
+                    {item.meta && item.type !== 'release' ? ` · ${item.meta}` : ''}
+                  </span>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))}
+  </div>
+
+  <div class="empty" id="none" hidden>Nothing matches those filters.</div>
+
+  <section>
+    <p class="eyebrow">Coverage</p>
+    <div class="card">
+      <p class="small" style="margin: 0 0 10px;">
+        GitHub reports <strong>{combined.contributions}</strong> counted contributions across both accounts in the last 12 months.
+        This page lists <strong>{items.length}</strong> individual items. The difference is deliberate and explained:
+      </p>
+      <ul class="small muted" style="margin: 0; padding-left: 18px;">
+        <li>{restricted} contributions are <strong>restricted</strong> — private work, shown only as a count, never as titles.</li>
+        <li>GitHub's counter is per-day and per-branch; this log records the item itself, so a day with five commits shows five rows.</li>
+        <li>Addon releases come from a hand-maintained file, not the API: CurseForge has no public API without a key and MCPEDL has none.</li>
+      </ul>
+      <p class="tiny dim" style="margin: 12px 0 0;">
+        Machine-readable: <a href="/data/index.json">/data/index.json</a> · feed: <a href="/atom.xml">/atom.xml</a>
+      </p>
+    </div>
+  </section>
+
+  <script>
+    const $ = (id: string) => document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('.row'));
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('.week-group'));
+    const shown = $('shown') as HTMLElement;
+    const resetWrap = $('reset-wrap') as HTMLElement;
+    const none = $('none') as HTMLElement;
+
+    const state = () => ({
+      q: ($('q') as HTMLInputElement).value.trim().toLowerCase(),
+      source: ($('source') as HTMLSelectElement).value,
+      type: ($('type') as HTMLSelectElement).value,
+      repo: ($('repo') as HTMLSelectElement).value,
+    });
+
+    function apply(push = true) {
+      const { q, source, type, repo } = state();
+      let count = 0;
+      for (const row of rows) {
+        const ok =
+          (!q || (row.dataset.text || '').includes(q)) &&
+          (!source || row.dataset.source === source) &&
+          (!type || row.dataset.type === type) &&
+          (!repo || row.dataset.repo === repo);
+        row.hidden = !ok;
+        if (ok) count++;
+      }
+      for (const group of groups) {
+        const visible = group.querySelectorAll<HTMLElement>('.row:not([hidden])').length;
+        group.hidden = visible === 0;
+        const counter = group.querySelector('.cnt');
+        if (counter) counter.textContent = `${visible} item${visible === 1 ? '' : 's'}`;
+      }
+      shown.textContent = String(count);
+      none.hidden = count !== 0;
+      const dirty = Boolean(q || source || type || repo);
+      resetWrap.hidden = !dirty;
+
+      if (push) {
+        const params = new URLSearchParams();
+        if (q) params.set('q', q);
+        if (source) params.set('source', source);
+        if (type) params.set('type', type);
+        if (repo) params.set('repo', repo);
+        const url = params.toString() ? `?${params}` : location.pathname;
+        history.replaceState(null, '', url);
+      }
+    }
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('q')) ($('q') as HTMLInputElement).value = params.get('q')!;
+    if (params.get('source')) ($('source') as HTMLSelectElement).value = params.get('source')!;
+    if (params.get('type')) ($('type') as HTMLSelectElement).value = params.get('type')!;
+    if (params.get('repo')) ($('repo') as HTMLSelectElement).value = params.get('repo')!;
+
+    for (const id of ['q', 'source', 'type', 'repo']) {
+      const el = $(id)!;
+      el.addEventListener('input', () => apply());
+      el.addEventListener('change', () => apply());
+    }
+    apply(false);
+  </script>
+</Base>
