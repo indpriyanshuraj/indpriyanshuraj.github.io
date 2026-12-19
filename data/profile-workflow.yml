@@ -1,0 +1,37 @@
+name: profile
+
+on:
+  schedule:
+    - cron: "30 3 * * 0" # Sunday 09:00 IST, after the site's collector
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the site repo for its collector and renderer
+        uses: actions/checkout@v4
+        with:
+          repository: indpriyanshuraj/indpriyanshuraj.github.io
+          path: .site
+
+      - name: Collect data for both accounts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .site/scripts/collect.py
+
+      - name: Render README and cards
+        run: python3 .site/scripts/render_profile.py .
+
+      - name: Commit signed profile update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 .site/scripts/commit_files.py "$GITHUB_REPOSITORY" main \
+            "chore(profile): weekly refresh of cards and README" README.md assets
+          git pull --ff-only origin main
