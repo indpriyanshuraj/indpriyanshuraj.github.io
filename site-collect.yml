@@ -1,0 +1,78 @@
+name: collect
+
+on:
+  schedule:
+    - cron: "0 3 * * 0" # Sunday 08:30 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect contributions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/collect.py
+
+      - name: Fail on stale data
+        run: |
+          python3 - <<'PY'
+          import json, datetime, sys
+          data = json.load(open("src/data/site.json"))
+          generated = datetime.datetime.strptime(data["generated_at"], "%Y-%m-%dT%H:%M:%SZ")
+          age = (datetime.datetime.utcnow() - generated).days
+          print(f"data age: {age} day(s)")
+          if age > 1:
+              sys.exit("collected data is stale — the collector did not run")
+          PY
+
+      - name: Regenerate robots.txt
+        run: python3 scripts/render_robots.py --site main --out public/robots.txt
+
+      - name: Commit signed data update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/commit_files.py "$GITHUB_REPOSITORY" main \
+            "chore(data): weekly contribution sync" src/data/site.json public/robots.txt
+          # The renderer left local edits in the tree; the commit already went up
+          # through the API, so drop the local copies and sync to the remote head.
+          git fetch -q origin main
+          git reset --hard -q origin/main
+
+  deploy:
+    needs: collect
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
