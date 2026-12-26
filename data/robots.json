@@ -15,19 +15,6 @@
     },
     {
       "user_agent": [
-        "GPTBot",
-        "CCBot",
-        "ClaudeBot",
-        "Google-Extended",
-        "Bytespider"
-      ],
-      "disallow": [
-        "/"
-      ],
-      "_note": "Delete this group to let AI crawlers index the site."
-    },
-    {
-      "user_agent": [
         "Bingbot"
       ],
       "allow": [
