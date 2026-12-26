@@ -46,7 +46,10 @@ jobs:
         run: |
           python3 scripts/commit_files.py "$GITHUB_REPOSITORY" main \
             "chore(data): weekly contribution sync" src/data/site.json public/robots.txt
-          git pull --ff-only origin main
+          # The renderer left local edits in the tree; the commit already went up
+          # through the API, so drop the local copies and sync to the remote head.
+          git fetch -q origin main
+          git reset --hard -q origin/main
 
   deploy:
     needs: collect
