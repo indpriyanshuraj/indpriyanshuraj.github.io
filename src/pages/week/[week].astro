@@ -62,4 +62,9 @@ const byRepo = rows.reduce((acc: Record<string, number>, row: any) => {
       {next ? <a class="pill" href={`/week/${next.week}/`}>{next.week} →</a> : <span></span>}
     </div>
   </section>
+
+  <Fragment slot="head">
+    {prev && <link rel="prev" href={`https://indpriyanshuraj.github.io/week/${prev.week}/`} />}
+    {next && <link rel="next" href={`https://indpriyanshuraj.github.io/week/${next.week}/`} />}
+  </Fragment>
 </Base>

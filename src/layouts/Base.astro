@@ -8,8 +8,9 @@ interface Props {
   description?: string;
   path?: string;
   theme?: string;
+  noindex?: boolean;
 }
-const { title, description, path, theme = 'theme-home' } = Astro.props;
+const { title, description, path, theme = 'theme-home', noindex = false } = Astro.props;
 const full = title === 'Priyanshu Raj' ? title : `${title} · Priyanshu Raj`;
 const desc = description ?? 'Contributions, projects and addons from GitHub accounts indpriyanshuraj and indpriyanshuraj-bot.';
 const current = Astro.url.pathname;
@@ -36,12 +37,16 @@ const isCurrent = (href: string) => (href === '/' ? current === '/' : current.st
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0a0b0d" />
+    <meta property="og:site_name" content="Priyanshu Raj" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <slot name="head" />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={desc} />
     <meta property="og:type" content="website" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body class={theme}>
+    <a class="skip" href="#main">Skip to content</a>
     <header class="site-head">
       <div class="wrap">
         <a class="brand" href="/"><span class="dot"></span>indpriyanshuraj</a>
@@ -52,7 +57,7 @@ const isCurrent = (href: string) => (href === '/' ? current === '/' : current.st
         </nav>
       </div>
     </header>
-    <main class="wrap">
+    <main class="wrap" id="main">
       <slot />
     </main>
     <footer class="site-foot">

@@ -61,6 +61,20 @@ a:hover { color: var(--a); }
 img { max-width: 100%; }
 
 /* ---------- shell ---------- */
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--a);
+  color: #08090b;
+  font: 600 13px/1 var(--mono);
+  transition: top 0.15s ease;
+}
+.skip:focus { top: 12px; }
+
 .wrap {
   width: 100%;
   max-width: var(--max);

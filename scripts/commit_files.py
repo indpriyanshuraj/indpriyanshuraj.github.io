@@ -22,6 +22,7 @@ CO_AUTHORS = [
     "Co-authored-by: Sarvam Agents <330910099+sarvam-agents[bot]@users.noreply.github.com>",
     "Co-authored-by: Priyanshu Raj <243560345+indpriyanshuraj@users.noreply.github.com>",
 ]
+ASSISTED_BY = "Assisted-by: Sarvam Agents <330910099+sarvam-agents[bot]@users.noreply.github.com>"
 SIGN_OFF = "Signed-off-by: Priyanshu Raj (bot) <351790193+indpriyanshuraj-bot@users.noreply.github.com>"
 
 
@@ -55,7 +56,7 @@ def main():
         raise SystemExit(__doc__)
     repo, branch, headline, *paths = sys.argv[1:]
     body = headline if "\n" in headline else headline
-    message_body = "\n".join(CO_AUTHORS + [SIGN_OFF])
+    message_body = "\n".join(CO_AUTHORS + [ASSISTED_BY, SIGN_OFF])
 
     additions = [
         {"path": rel, "contents": base64.b64encode(path.read_bytes()).decode()}

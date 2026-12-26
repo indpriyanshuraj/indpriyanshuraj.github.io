@@ -37,12 +37,15 @@ jobs:
               sys.exit("collected data is stale — the collector did not run")
           PY
 
+      - name: Regenerate robots.txt
+        run: python3 scripts/render_robots.py --site main --out public/robots.txt
+
       - name: Commit signed data update
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 scripts/commit_files.py "$GITHUB_REPOSITORY" main \
-            "chore(data): weekly contribution sync" src/data/site.json
+            "chore(data): weekly contribution sync" src/data/site.json public/robots.txt
           git pull --ff-only origin main
 
   deploy:

@@ -1,0 +1,64 @@
+{
+  "_readme": "Source for every robots.txt. scripts/render_robots.py turns this into public/robots.txt for the main site and robots.txt for the bot site. Delete a group to drop its rules.",
+  "groups": [
+    {
+      "user_agent": [
+        "*"
+      ],
+      "allow": [
+        "/"
+      ],
+      "disallow": [
+        "/data/",
+        "/404.html"
+      ]
+    },
+    {
+      "user_agent": [
+        "GPTBot",
+        "CCBot",
+        "ClaudeBot",
+        "Google-Extended",
+        "Bytespider"
+      ],
+      "disallow": [
+        "/"
+      ],
+      "_note": "Delete this group to let AI crawlers index the site."
+    },
+    {
+      "user_agent": [
+        "Bingbot"
+      ],
+      "allow": [
+        "/"
+      ],
+      "crawl_delay": 1
+    }
+  ],
+  "sites": {
+    "main": {
+      "base_url": "https://indpriyanshuraj.github.io",
+      "sitemap": "https://indpriyanshuraj.github.io/sitemap-index.xml",
+      "host": "indpriyanshuraj.github.io",
+      "groups": []
+    },
+    "bot": {
+      "base_url": "https://indpriyanshuraj-bot.github.io",
+      "sitemap": null,
+      "host": "indpriyanshuraj-bot.github.io",
+      "groups": [
+        {
+          "user_agent": [
+            "*"
+          ],
+          "allow": [
+            "/"
+          ],
+          "disallow": []
+        }
+      ],
+      "inherit": false
+    }
+  }
+}
