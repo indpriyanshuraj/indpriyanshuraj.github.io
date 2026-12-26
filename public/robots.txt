@@ -18,5 +18,5 @@ User-agent: Bingbot
 Allow: /
 Crawl-delay: 1
 
-Sitemap: https://indpriyanshuraj.github.io/sitemap-index.xml
+Sitemap: https://indpriyanshuraj.github.io/sitemap.xml
 Host: indpriyanshuraj.github.io

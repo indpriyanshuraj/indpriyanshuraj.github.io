@@ -39,13 +39,13 @@
   "sites": {
     "main": {
       "base_url": "https://indpriyanshuraj.github.io",
-      "sitemap": "https://indpriyanshuraj.github.io/sitemap-index.xml",
+      "sitemap": "https://indpriyanshuraj.github.io/sitemap.xml",
       "host": "indpriyanshuraj.github.io",
       "groups": []
     },
     "bot": {
       "base_url": "https://indpriyanshuraj-bot.github.io",
-      "sitemap": null,
+      "sitemap": "https://indpriyanshuraj-bot.github.io/sitemap.xml",
       "host": "indpriyanshuraj-bot.github.io",
       "groups": [
         {

@@ -28,6 +28,11 @@ jobs:
       - run: npm ci
       - run: npm run build
 
+      - name: Generate sitemap and sitemap index
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/render_sitemap.py --dist dist --verbose
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

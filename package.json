@@ -10,7 +10,6 @@
     "collect": "python3 scripts/collect.py"
   },
   "devDependencies": {
-    "astro": "^7.5.2",
-    "@astrojs/sitemap": "^3.7.0"
+    "astro": "^7.5.2"
   }
 }

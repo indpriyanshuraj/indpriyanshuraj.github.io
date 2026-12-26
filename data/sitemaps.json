@@ -1,0 +1,26 @@
+{
+  "_readme": "Source for the sitemap index. scripts/render_sitemap.py builds sitemap-pages.xml for this site and sitemap.xml as the index that also points at sibling sites' own sitemaps.",
+  "base": "https://indpriyanshuraj.github.io",
+  "pages_sitemap": "sitemap-pages.xml",
+  "index": "sitemap.xml",
+  "discover": {
+    "_readme": "Sibling sites are found from the repositories: any repo with GitHub Pages enabled, checked for a sitemap file, then probed over HTTP when the network allows.",
+    "accounts": [
+      "indpriyanshuraj",
+      "indpriyanshuraj-bot"
+    ],
+    "repo_paths": [
+      "sitemap.xml",
+      "public/sitemap.xml",
+      "sitemap-index.xml",
+      "docs/sitemap.xml"
+    ],
+    "url_paths": [
+      "sitemap.xml",
+      "sitemap-index.xml"
+    ],
+    "probe": true
+  },
+  "extra": [],
+  "exclude": []
+}
